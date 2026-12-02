@@ -10,7 +10,7 @@ import { Product } from "@prisma/client";
 
 export default function ProductsManagerPage() {
   const [showForm, setShowForm] = useState(false);
-  const [editProduct, setEditProduct] = useState(null);
+  const [editProduct, setEditProduct] = useState<Product | null>(null);
 
   const listRef = useRef<{ refresh: () => void }>(null);
 

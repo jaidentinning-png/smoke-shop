@@ -3,9 +3,9 @@
 "use client";
 import React, { useEffect, useRef } from "react";
 import { RevealProps } from "./Reveal.types";
-import { motion, useAnimation, useInView } from "framer-motion";
+import { motion, useAnimation, useInView, type Variants } from "framer-motion";
 
-export const fadeIn = (position: string, delay?: number) => {
+export const fadeIn = (position: string, delay?: number): Variants => {
   return {
     visible: {
       y: 0,

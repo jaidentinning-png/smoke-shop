@@ -1,7 +1,7 @@
-import { Product } from "@prisma/client";
+import { ClientProduct } from "@/lib/types/product";
 import ActionButtons from "./ActionButtons";
 
-export default function ProductInfo({ product }: { product: Product }) {
+export default function ProductInfo({ product }: { product: ClientProduct }) {
   return (
     <div className="flex flex-col gap-6">
       <h1 className="text-4xl font-bold">{product.name}</h1>

@@ -7,23 +7,14 @@ export default async function ProductsPage() {
     const products = await db.product.findMany({
   where: { isActive: true },
   orderBy: { createdAt: "desc" },
-  select: {
-    id: true,
-    name: true,
-    description: true,
-    category: true,
-    price: true, // Decimal
-    image: true,
-    isActive: true,
-    stock: true,
-    createdAt: false, // Date
-  },
 });
 
-// Convertir Decimal y Date
 const plainProducts = products.map((p) => ({
   ...p,
   price: Number(p.price),
+  cost: p.cost ? Number(p.cost) : null,
+  createdAt: p.createdAt.toISOString(),
+  updatedAt: p.updatedAt.toISOString(),
 }));
 
 

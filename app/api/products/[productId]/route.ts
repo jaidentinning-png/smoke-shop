@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 import { getAuthenticatedUser } from "@/lib/supabase/server";
 import { isAdmin } from "@/lib/isAdmin";
 
-export async function PATCH(req: Request, { params }: { params: { productId: string } }) {
+export async function PATCH(req: Request, { params }: { params: Promise<{ productId: string }> }) {
     try{
         const user = await getAuthenticatedUser();
         const { productId } = await params;
@@ -32,7 +32,7 @@ export async function PATCH(req: Request, { params }: { params: { productId: str
     }
 }
 
-export async function DELETE(req: Request,{params}: {params: {productId: string}}){
+export async function DELETE(req: Request,{params}: {params: Promise<{productId: string}>}){
     try{
         const user = await getAuthenticatedUser();
         const { productId } = await params;

@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { Product } from "@prisma/client";
+import { ClientProduct } from "@/lib/types/product";
 import { motion } from "framer-motion";
 import { ShoppingCart, Trash } from "lucide-react";
 import { Card, CardContent, CardFooter } from "@/components/ui/card";
@@ -23,7 +23,7 @@ export default function ListLovedProducts() {
 
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-      {lovedItems.map((product: Product) => (
+      {lovedItems.map((product: ClientProduct) => (
         <motion.div
           key={product.id}
           initial={{ opacity: 0, y: 20 }}

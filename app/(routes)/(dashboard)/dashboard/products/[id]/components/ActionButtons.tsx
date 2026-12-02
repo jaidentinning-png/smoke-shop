@@ -3,7 +3,7 @@
 import { DialogAddBuy } from "@/components/Shared/DialogAddBuy";
 import { Button } from "@/components/ui/button";
 import { useLovedProducts } from "@/hooks/useLovedProducts";
-import { Product } from "@prisma/client";
+import { ClientProduct } from "@/lib/types/product";
 import { Heart, ShoppingCart } from "lucide-react";
 import { toast } from "sonner";
 import { useState } from "react";
@@ -11,16 +11,16 @@ import axios from "axios";
 import { useSupabaseAuth } from "@/components/Shared/SupabaseAuthProvider";
 import { useRouter } from "next/navigation";
 
-export default function ActionButtons({ product }: { product: Product }) {
+export default function ActionButtons({ product }: { product: ClientProduct }) {
   const { addLovedItem, lovedItems, removeLovedItem } = useLovedProducts();
   const { user } = useSupabaseAuth();
   const router = useRouter();
 
 
     const [open, setOpen] = useState(false);
-    const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
+    const [selectedProduct, setSelectedProduct] = useState<ClientProduct | null>(null);
 
-    const onBuyNow = (product: Product) => {
+    const onBuyNow = (product: ClientProduct) => {
       if (!user) {
         router.push("/sign-in");
         return;
@@ -33,7 +33,7 @@ export default function ActionButtons({ product }: { product: Product }) {
   const likedProduct = (productId: string) =>
     lovedItems.some((item) => item.id === productId);
 
-  const handleLikeProduct = (product: Product) => {
+  const handleLikeProduct = (product: ClientProduct) => {
     if (likedProduct(product.id)) {
       removeLovedItem(product.id);
     } else {

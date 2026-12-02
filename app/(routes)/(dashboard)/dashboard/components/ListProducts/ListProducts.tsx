@@ -6,7 +6,7 @@ import { Card, CardContent, CardFooter } from "@/components/ui/card";
 import { motion } from "framer-motion";
 import { ListProductsProps } from "./ListProducts.types";
 import { useLovedProducts } from "@/hooks/useLovedProducts";
-import { Product } from "@prisma/client";
+import { ClientProduct } from "@/lib/types/product";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import axios from "axios";
@@ -21,7 +21,7 @@ export default function ListProducts({ products }: ListProductsProps) {
   const [loadingId, setLoadingId] = useState<string | null>(null);
 
   const [open, setOpen] = useState(false);
-  const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
+  const [selectedProduct, setSelectedProduct] = useState<ClientProduct | null>(null);
   const [street, setStreet] = useState("");
   const [streetError, setStreetError] = useState("");
 
@@ -35,7 +35,7 @@ export default function ListProducts({ products }: ListProductsProps) {
     return lovedItems.some((item) => item.id === productId);
   }
 
-  const handleLikeProduct = (product: Product) => {
+  const handleLikeProduct = (product: ClientProduct) => {
     if (likedProduct(product.id)) {
       removeLovedItem(product.id);
     } else {
@@ -48,7 +48,7 @@ export default function ListProducts({ products }: ListProductsProps) {
     router.push(`/dashboard/products/${id}`);
   };
 
-  const onBuyNow = (product: Product) => {
+  const onBuyNow = (product: ClientProduct) => {
     if (!user) {
       router.push("/sign-in");
       return;

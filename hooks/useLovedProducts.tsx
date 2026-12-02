@@ -1,12 +1,12 @@
-import { Product } from "@prisma/client";
+import { ClientProduct } from "@/lib/types/product";
 import { create } from "zustand";
 import { toast } from "sonner";
 import { persist, createJSONStorage } from "zustand/middleware";
 
 
 interface UseLovedProductsType{
-    lovedItems: Product[];
-    addLovedItem: (product: Product) => void;
+    lovedItems: ClientProduct[];
+    addLovedItem: (product: ClientProduct) => void;
     removeLovedItem: (productId: string) => void;
 }
 
@@ -14,7 +14,7 @@ export const useLovedProducts = create(
    persist<UseLovedProductsType>(
     (set, get) => ({
         lovedItems: [],
-        addLovedItem: (product: Product) => {
+        addLovedItem: (product: ClientProduct) => {
             const currentLovedItems = get().lovedItems;
             const existingItem = currentLovedItems.find(
                 (item) => item.id === product.id

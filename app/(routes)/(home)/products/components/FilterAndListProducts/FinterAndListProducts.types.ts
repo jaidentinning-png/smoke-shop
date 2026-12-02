@@ -1,5 +1,5 @@
-import { Product } from "@prisma/client";
+import { ClientProduct } from "@/lib/types/product";
 
 export type FilterAndListProductsProps = {
-    products: Product[];
+    products: ClientProduct[];
 };  

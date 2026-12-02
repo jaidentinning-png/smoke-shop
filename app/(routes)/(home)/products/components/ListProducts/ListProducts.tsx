@@ -7,7 +7,7 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Heart } from "lucide-react";
 import { useLovedProducts } from "@/hooks/useLovedProducts";
-import { Product } from "@prisma/client";
+import { ClientProduct } from "@/lib/types/product";
 import { useSupabaseAuth } from "@/components/Shared/SupabaseAuthProvider";
 
 
@@ -19,7 +19,7 @@ export default function ListProducts({ products }: ListProductsProps) {
         return lovedItems.some((item) => item.id === productId);
     }
     
-     const handleLikeProduct = (product: Product) => {
+     const handleLikeProduct = (product: ClientProduct) => {
         if (likedProduct(product.id)) {
             removeLovedItem(product.id);
         } else {
