@@ -6,7 +6,7 @@ import { isAdmin } from "@/lib/isAdmin";
 
 export async function PATCH(
   req: Request,
-  { params }: { params: { orderId: string } }
+  { params }: { params: Promise<{ orderId: string }> }
 ) {
   const user = await getAuthenticatedUser();
 
