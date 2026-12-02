@@ -2,34 +2,41 @@ import { db } from "@/lib/db";
 import { stripe } from "@/lib/stripe";
 import { NextResponse } from "next/server";
 import { OrderStatus, StockMovementType } from "@prisma/client";
-import { auth } from "@clerk/nextjs/server";
+import { getAuthenticatedUser } from "@/lib/supabase/server";
 
 export async function POST(req: Request) {
   try {
-    const { isAuthenticated, userId: clerkUserId } = await auth();
+    const authUser = await getAuthenticatedUser();
 
-    if (!isAuthenticated) {
+    if (!authUser) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    const { productId, price, productName, userId, street } = await req.json();
+    const { productId, street } = await req.json();
 
     if (!productId) return new NextResponse("Product ID required", { status: 400 });
-    if (!userId) return NextResponse.json({ error: "Missing userId" }, { status: 400 });
     if (!street || street.trim() === "") return NextResponse.json({ error: "Missing street" }, { status: 400 });
 
-    const userExists = await db.user.findUnique({ where: { id: userId } });
+    const userExists = await db.user.findUnique({ where: { id: authUser.id } });
 
     if (!userExists) {
-      // Redirigir a after-signup si no existe
-      return NextResponse.json({ url: "/after-signup" });
+      return NextResponse.json({ error: "Account setup is incomplete" }, { status: 409 });
     }
-    
+
+    const product = await db.product.findUnique({ where: { id: productId } });
+    if (!product || !product.isActive) {
+      return NextResponse.json({ error: "Product not found" }, { status: 404 });
+    }
+    if (product.stock < 1) {
+      return NextResponse.json({ error: "Product is out of stock" }, { status: 409 });
+    }
+
+    const price = Number(product.price);
 
     // 1️⃣ Crear Address
     const address = await db.address.create({
       data: {
-        userId,
+        userId: authUser.id,
         street,
         neighborhood: "Pending Neighborhood",
         reference: "Pending Reference",
@@ -40,16 +47,16 @@ export async function POST(req: Request) {
     // 2️⃣ Crear Order PENDING
     const order = await db.order.create({
       data: {
-        userId,
+        userId: authUser.id,
         addressId: address.id,
         totalAmount: Number(price),
         status: OrderStatus.PENDING,
         items: {
           create: [
             {
-              productId,
+              productId: product.id,
               quantity: 1,
-              unitPrice: Number(price),
+              unitPrice: price,
             },
           ],
         },
@@ -61,18 +68,18 @@ export async function POST(req: Request) {
 
     // 3️⃣ Reducir stock y crear StockLog
     await db.$transaction(async (tx) => {
-      const product = await tx.product.update({
-        where: { id: productId },
+      await tx.product.update({
+        where: { id: product.id },
         data: { stock: { decrement: 1 } },
       });
 
       await tx.stockLog.create({
         data: {
-          productId,
+          productId: product.id,
           quantity: 1,
           type: StockMovementType.ORDER,
           reason: `Purchase in order ${order.id}`,
-          createdById: clerkUserId || null,
+          createdById: authUser.id,
         },
       });
     });
@@ -85,13 +92,13 @@ export async function POST(req: Request) {
           quantity: 1,
           price_data: {
             currency: "usd",
-            product_data: { name: productName },
-            unit_amount: Number(price) * 100,
+            product_data: { name: product.name },
+            unit_amount: Math.round(price * 100),
           },
         },
       ],
-      success_url: `${process.env.NEXT_PUBLIC_FRONTED_STORE_URL}/order-confirmation?order_id=${order.id}`,
-      cancel_url: `${process.env.NEXT_PUBLIC_FRONTED_STORE_URL}/order-error?order_id=${order.id}`,
+      success_url: `${process.env.NEXT_PUBLIC_FRONTEND_STORE_URL}/order-confirmation?order_id=${order.id}&session_id={CHECKOUT_SESSION_ID}`,
+      cancel_url: `${process.env.NEXT_PUBLIC_FRONTEND_STORE_URL}/order-error?order_id=${order.id}`,
       metadata: {
         orderId: order.id,
       },

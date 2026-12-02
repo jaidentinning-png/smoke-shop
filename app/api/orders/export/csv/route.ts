@@ -1,13 +1,17 @@
 import { NextResponse } from "next/server";
-import { auth } from "@clerk/nextjs/server";
 import { db } from "@/lib/db";
 import { Parser } from "json2csv";
+import { getAuthenticatedUser } from "@/lib/supabase/server";
+import { isAdmin } from "@/lib/isAdmin";
 
 export async function GET() {
-  const { isAuthenticated } = await auth();
+  const user = await getAuthenticatedUser();
 
-  if (!isAuthenticated) {
+  if (!user) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+  if (!(await isAdmin(user.id))) {
+    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
 
   const orders = await db.order.findMany({

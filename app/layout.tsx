@@ -2,14 +2,14 @@ import type { Metadata } from "next";
 import { Outfit } from "next/font/google";
 import "./globals.css";
 import NextTopLoader from 'nextjs-toploader';
-import { ClerkProvider } from "@clerk/nextjs";
 import { Toaster } from "sonner";
+import { SupabaseAuthProvider } from "@/components/Shared/SupabaseAuthProvider";
 
 const outfit = Outfit({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "Smoke Shop",
-  description: "Smoke Shop your favorite cigarettes",
+  title: "Jai's Vape Shop",
+  description: "Shop premium vapes, pods, and accessories at Jai's Vape Shop.",
 };
 
 
@@ -19,18 +19,16 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <ClerkProvider>
-      <html lang="en">
+    <html lang="en">
       <body
         className={`${outfit.className}`}
       >
-        <NextTopLoader color="#000"  />
-        <Toaster position="top-center" />
-
+        <SupabaseAuthProvider>
+          <NextTopLoader color="#000" />
+          <Toaster position="top-center" />
         {children}
+        </SupabaseAuthProvider>
       </body>
     </html>
-    </ClerkProvider>
-    
   );
 }

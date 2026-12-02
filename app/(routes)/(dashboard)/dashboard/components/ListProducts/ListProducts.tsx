@@ -12,8 +12,8 @@ import { useState } from "react";
 import axios from "axios";
 import { toast } from "sonner";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { useAuth } from "@clerk/nextjs";
 import { DialogAddBuy } from "@/components/Shared/DialogAddBuy";
+import { useSupabaseAuth } from "@/components/Shared/SupabaseAuthProvider";
 
 
 export default function ListProducts({ products }: ListProductsProps) {
@@ -26,7 +26,7 @@ export default function ListProducts({ products }: ListProductsProps) {
   const [streetError, setStreetError] = useState("");
 
   const router = useRouter();
-  const { userId } = useAuth();
+  const { user } = useSupabaseAuth();
 
 
 
@@ -49,6 +49,10 @@ export default function ListProducts({ products }: ListProductsProps) {
   };
 
   const onBuyNow = (product: Product) => {
+    if (!user) {
+      router.push("/sign-in");
+      return;
+    }
     setSelectedProduct(product);
     setOpen(true);
   };
@@ -196,9 +200,6 @@ export default function ListProducts({ products }: ListProductsProps) {
         try {
           const response = await axios.post("/api/checkout", {
             productId: selectedProduct.id,
-            productName: selectedProduct.name,
-            price: selectedProduct.price,
-            userId: userId,
             street: street,
           });
 

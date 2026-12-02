@@ -1,13 +1,13 @@
 "use client";
 
-import { useAuth } from "@clerk/nextjs";
+import { useSupabaseAuth } from "@/components/Shared/SupabaseAuthProvider";
 import { redirect } from "next/navigation";
 import ListLovedProducts from "./components/ListLovedProducts/ListLovedProducts";
 
 export default function LovedProductsPage() {
-  const { userId } = useAuth();
+  const { user, isLoading } = useSupabaseAuth();
 
-  if(!userId){
+  if (!isLoading && !user) {
     return redirect("/");
   }
 

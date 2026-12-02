@@ -1,46 +1,34 @@
 import { db } from "@/lib/db";
 import { NextResponse } from "next/server";
-import { clerkClient } from "@clerk/nextjs/server";
+import { getAuthenticatedUser } from "@/lib/supabase/server";
 
 export async function POST(req: Request) {
   try {
-    const { userId } = await req.json();
-
-    if (!userId) {
-      return NextResponse.json(
-        { error: "Missing userId" },
-        { status: 400 }
-      );
+    const authUser = await getAuthenticatedUser();
+    if (!authUser) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    // Obtener información real del usuario desde Clerk
-    const clerkUser = await (await clerkClient()).users.getUser(userId);
+    const email = authUser.email;
+    if (!email) {
+      return NextResponse.json({ error: "Account email required" }, { status: 400 });
+    }
 
-    const firstName = clerkUser.firstName || "";
-    const lastName = clerkUser.lastName || "";
-    const email = clerkUser.emailAddresses?.[0]?.emailAddress || "";
+    const name =
+      typeof authUser.user_metadata.full_name === "string"
+        ? authUser.user_metadata.full_name
+        : email.split("@")[0];
 
-    // Buscar usuario en DB
-    let user = await db.user.findUnique({
-      where: { id: userId },
+    const user = await db.user.upsert({
+      where: { id: authUser.id },
+      create: {
+        id: authUser.id,
+        name,
+        email,
+        role: "CLIENT",
+      },
+      update: { name, email },
     });
-
-    // Si no existe → crearlo
-    if (!user) {
-      user = await db.user.create({
-        data: {
-          id: userId,
-          name: `${firstName} ${lastName}`.trim(),
-          email: email,
-          role: "CLIENT",
-        },
-      });
-    } else {
-      user = await db.user.update({
-        where: { id: userId },
-        data: { name: `${firstName} ${lastName}`.trim(), email: email },
-      });
-    }
 
     return NextResponse.json(user);
   } catch (err) {

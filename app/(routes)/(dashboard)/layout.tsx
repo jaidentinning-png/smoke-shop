@@ -1,15 +1,15 @@
 import { ReactNode } from "react";
 import Sidebar from "./dashboard/components/Sidebar/Sidebar";
 import { NavbarDashboard } from "./dashboard/components/NavbarDashboard";
-import { auth } from "@clerk/nextjs/server";
 import { redirect } from "next/navigation";
-import { currentUser } from "@clerk/nextjs/server";
+import { getAuthenticatedUser } from "@/lib/supabase/server";
+import { getCurrentUser } from "@/lib/getCurrentUser";
 
 export default async function DashboardLayout({ children }: { children: ReactNode }) {
-   const { userId } = await auth();
-  if (!userId) redirect("/after-signup");
+  const authUser = await getAuthenticatedUser();
+  if (!authUser) redirect("/sign-in");
 
-  const user = await currentUser();
+  const user = await getCurrentUser(authUser.id);
   if (!user) redirect("/after-signup");
 
   

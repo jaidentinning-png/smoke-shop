@@ -1,15 +1,19 @@
 import { db } from "@/lib/db";
-import { auth } from "@clerk/nextjs/server";
 import { NextResponse } from "next/server";
+import { getAuthenticatedUser } from "@/lib/supabase/server";
+import { isAdmin } from "@/lib/isAdmin";
 
 export async function PATCH(req: Request, { params }: { params: { productId: string } }) {
     try{
-        const { isAuthenticated } = await auth()
+        const user = await getAuthenticatedUser();
         const { productId } = await params;
         const {isPublish} = await req.json();
 
-          if (!isAuthenticated) {
+          if (!user) {
             return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+          }
+          if (!(await isAdmin(user.id))) {
+            return NextResponse.json({ error: "Forbidden" }, { status: 403 });
           }
 
           if (!productId) {
@@ -30,11 +34,14 @@ export async function PATCH(req: Request, { params }: { params: { productId: str
 
 export async function DELETE(req: Request,{params}: {params: {productId: string}}){
     try{
-        const { isAuthenticated } = await auth()
+        const user = await getAuthenticatedUser();
         const { productId } = await params;
 
-        if (!isAuthenticated) {
+        if (!user) {
             return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+          }
+          if (!(await isAdmin(user.id))) {
+            return NextResponse.json({ error: "Forbidden" }, { status: 403 });
           }
 
           if (!productId) {

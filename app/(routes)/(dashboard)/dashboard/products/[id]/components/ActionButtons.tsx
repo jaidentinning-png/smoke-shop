@@ -8,17 +8,23 @@ import { Heart, ShoppingCart } from "lucide-react";
 import { toast } from "sonner";
 import { useState } from "react";
 import axios from "axios";
-import { useAuth } from "@clerk/nextjs";
+import { useSupabaseAuth } from "@/components/Shared/SupabaseAuthProvider";
+import { useRouter } from "next/navigation";
 
 export default function ActionButtons({ product }: { product: Product }) {
   const { addLovedItem, lovedItems, removeLovedItem } = useLovedProducts();
-  const { userId } = useAuth();
+  const { user } = useSupabaseAuth();
+  const router = useRouter();
 
 
     const [open, setOpen] = useState(false);
     const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
 
     const onBuyNow = (product: Product) => {
+      if (!user) {
+        router.push("/sign-in");
+        return;
+      }
     setSelectedProduct(product);
     setOpen(true);
   };
@@ -73,9 +79,6 @@ export default function ActionButtons({ product }: { product: Product }) {
         try {
           const response = await axios.post("/api/checkout", {
             productId: selectedProduct.id,
-            productName: selectedProduct.name,
-            price: selectedProduct.price,
-            userId: userId,
             street: street,
           });
 

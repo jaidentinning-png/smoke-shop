@@ -1,12 +1,11 @@
-import { auth } from "@clerk/nextjs/server";
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
-import { OrderStatus } from "@prisma/client";
+import { getAuthenticatedUser } from "@/lib/supabase/server";
 
 export async function GET(req: Request) {
-  const { isAuthenticated, userId } = await auth();
+  const user = await getAuthenticatedUser();
 
-  if (!isAuthenticated) {
+  if (!user) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
@@ -31,7 +30,7 @@ export async function GET(req: Request) {
 
   const orders = await db.order.findMany({
     where: {
-      userId: userId,
+      userId: user.id,
     },
     orderBy: { createdAt: "desc" },
     include: {

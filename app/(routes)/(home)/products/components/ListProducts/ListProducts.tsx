@@ -3,16 +3,16 @@ import React from "react";
 import Image from "next/image";
 import { ListProductsProps } from "./ListProducts.types";
 import SkeletonProducts from "@/components/Shared/SkeletonProducts/SkeletonProducts";
-import { useAuth } from "@clerk/nextjs";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Heart } from "lucide-react";
 import { useLovedProducts } from "@/hooks/useLovedProducts";
 import { Product } from "@prisma/client";
+import { useSupabaseAuth } from "@/components/Shared/SupabaseAuthProvider";
 
 
 export default function ListProducts({ products }: ListProductsProps) {
-    const { userId } = useAuth();
+    const { user } = useSupabaseAuth();
     const {addLovedItem, removeLovedItem, lovedItems} = useLovedProducts();
 
     const likedProduct = (productId: string) => {
@@ -67,7 +67,7 @@ export default function ListProducts({ products }: ListProductsProps) {
             </span>
           </div>
 
-          {userId ? (
+          {user ? (
                   <div className="flex items-center justify-center gap-x-3">
                      <Button
                     variant="outline"

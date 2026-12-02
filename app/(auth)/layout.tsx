@@ -32,16 +32,16 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
           <div className="text-center">
             <Image
               src="/logo.svg"
-              alt="Logo"
+              alt="Jai's Vape Shop logo"
               width={90}
               height={90}
               className="mx-auto opacity-90"
             />
             <h1 className="text-3xl font-bold mt-4 tracking-tight">
-              Smoke Shop
+              Jai&apos;s Vape Shop
             </h1>
             <p className="text-gray-400 mt-2 text-lg">
-              Premium Vape Store
+              Premium Vapes &amp; Accessories
             </p>
           </div>
 

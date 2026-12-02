@@ -4,12 +4,13 @@ import { Button } from "@/components/ui/button";
 import Image from "next/image";
 import Link from "next/link";
 import { Heart, User } from "lucide-react";
-import { UserButton, useAuth } from "@clerk/nextjs";
 import { useLovedProducts } from "@/hooks/useLovedProducts";
+import { useSupabaseAuth } from "@/components/Shared/SupabaseAuthProvider";
+import { SignOutButton } from "@/components/Shared/SignOutButton";
 // import { useLovedVapes } from "@/hooks/useLovedVapes";
 
 export function Navbar() {
-const { userId } = useAuth();
+const { user } = useSupabaseAuth();
 const { lovedItems } = useLovedProducts();
 
 
@@ -17,13 +18,13 @@ const { lovedItems } = useLovedProducts();
         <div className="max-w-5xl py-5 mx-auto">
             <div className="justify-between lg:flex">
         <Link href="/" className="flex items-center justify-center gap-x-2">
-          <Image src="/logo.svg" alt="MyVapes" width={50} height={50} />
-          <span className="text-xl font-bold">MyVapes</span>
+          <Image src="/logo.svg" alt="Jai's Vape Shop logo" width={50} height={50} />
+          <span className="text-xl font-bold">Jai&apos;s Vape Shop</span>
         </Link>
         <div className="flex items-center justify-center gap-x-7">
-          <Link href="/products">List Products</Link>
+          <Link href="/products">Shop</Link>
           <Link href="/dashboard">Dashboard</Link>
-          {userId ? (
+          {user ? (
             <>
               <Link href="/loved-products">
                 <Heart
@@ -33,7 +34,7 @@ const { lovedItems } = useLovedProducts();
                   }`}
                 />
               </Link>
-              <UserButton />
+              <SignOutButton />
             </>
           ) : (
             <Link href="/sign-in" className="flex gap-x-3">

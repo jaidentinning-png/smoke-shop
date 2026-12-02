@@ -241,15 +241,21 @@ export function FormAddProduct({ onSuccess }: { onSuccess?: () => void }) {
                       formData.append("file", file);
 
                       try {
-                        const res = await fetch("/api/uploadthing", {
+                        const res = await fetch("/api/product-images", {
                           method: "POST",
                           body: formData,
                         });
                         const data = await res.json();
+                        if (!res.ok) {
+                          throw new Error(data.error || "Image upload failed");
+                        }
                         form.setValue("image", data.url);
                         setPhotoUploaded(true);
                       } catch (err) {
                         console.error(err);
+                        toast.error(
+                          err instanceof Error ? err.message : "Image upload failed",
+                        );
                       }
                     }}
                   />

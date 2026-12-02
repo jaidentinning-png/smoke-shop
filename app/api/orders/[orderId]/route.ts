@@ -1,16 +1,20 @@
-import { auth } from "@clerk/nextjs/server";
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { OrderStatus } from "@prisma/client";
+import { getAuthenticatedUser } from "@/lib/supabase/server";
+import { isAdmin } from "@/lib/isAdmin";
 
 export async function PATCH(
   req: Request,
   { params }: { params: { orderId: string } }
 ) {
-  const { isAuthenticated, userId } = await auth();
+  const user = await getAuthenticatedUser();
 
-  if (!isAuthenticated) {
+  if (!user) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+  if (!(await isAdmin(user.id))) {
+    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
 
   const { orderId } = await params;
@@ -36,7 +40,7 @@ export async function PATCH(
   await db.orderHistory.create({
     data: {
       orderId: order.id,
-      changedById: userId,
+      changedById: user.id,
       oldStatus: previousOrder.status,
       newStatus: status,
     },

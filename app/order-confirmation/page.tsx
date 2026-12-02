@@ -2,50 +2,73 @@ import { Navbar } from "@/components/Shared/Navbar/Navbar";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { db } from "@/lib/db";
-import { OrderStatus, StockMovementType } from "@prisma/client";
+import { OrderStatus } from "@prisma/client";
+import { stripe } from "@/lib/stripe";
 
-export default async function OrderConfirmationPage({ searchParams }: { searchParams: { order_id: string } }) {
-    const { order_id } = await searchParams;
+export default async function OrderConfirmationPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ order_id?: string; session_id?: string }>;
+}) {
+    const { order_id, session_id } = await searchParams;
 
-   
+    if (!order_id || !session_id) {
+        return (
+            <div>
+                <Navbar />
+                <div className="p-6 mx-auto max-w-7xl text-center">
+                    <h1 className="text-2xl font-bold">Payment not verified</h1>
+                    <p className="mt-2">We could not confirm this payment. Please contact the shop before placing another order.</p>
+                </div>
+            </div>
+        );
+    }
+
+    const session = await stripe.checkout.sessions.retrieve(session_id);
+    if (
+        session.metadata?.orderId !== order_id ||
+        session.payment_status !== "paid" ||
+        session.currency !== "usd"
+    ) {
+        return (
+            <div>
+                <Navbar />
+                <div className="p-6 mx-auto max-w-7xl text-center">
+                    <h1 className="text-2xl font-bold">Payment not verified</h1>
+                    <p className="mt-2">We could not confirm this payment. Please contact the shop before placing another order.</p>
+                </div>
+            </div>
+        );
+    }
+
     const order = await db.order.findUnique({
         where: { id: order_id },
         include: { items: true },
     });
 
     if (!order) throw new Error("Order not found");
+    if (session.amount_total !== Math.round(Number(order.totalAmount) * 100)) {
+        throw new Error("Stripe payment amount does not match the order total");
+    }
 
-    await db.$transaction(async (tx) => {
-        // 1️⃣ Actualizar estado de la orden
-        await tx.order.update({
-            where: { id: order_id },
-            data: { status: OrderStatus.PAID },
-        });
+    if (order.status !== OrderStatus.PAID) {
+        await db.$transaction(async (tx) => {
+            await tx.order.update({
+                where: { id: order_id },
+                data: { status: OrderStatus.PAID },
+            });
 
-        // 2️⃣ Registrar en orderHistory
-        await tx.orderHistory.create({
-            data: {
-                orderId: order_id,
-                changedById: null,
-                oldStatus: OrderStatus.PENDING,
-                newStatus: OrderStatus.PAID,
-                note: "Payment confirmed by Stripe",
-            },
-        });
-
-        // 3️⃣ Registrar logs de stock (ya que la orden fue exitosa)
-        for (const item of order.items) {
-            await tx.stockLog.create({
+            await tx.orderHistory.create({
                 data: {
-                    productId: item.productId,
-                    quantity: item.quantity,
-                    type: StockMovementType.ORDER,
-                    reason: `Order ${order.id} completed`,
-                    createdAt: new Date(),
+                    orderId: order_id,
+                    changedById: null,
+                    oldStatus: order.status,
+                    newStatus: OrderStatus.PAID,
+                    note: "Payment confirmed by Stripe",
                 },
             });
-        }
-    });
+        });
+    }
     
 
     return (

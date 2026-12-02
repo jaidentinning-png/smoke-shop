@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import loadingAnimation from "@/public/loadingFunny.json";
 import Lottie from "lottie-react";
-import { useAuth } from "@clerk/nextjs";
+import { useSupabaseAuth } from "@/components/Shared/SupabaseAuthProvider";
 
 const tips = [
   "Discover new flavors every week 🍓",
@@ -15,29 +15,37 @@ const tips = [
 
 export default function AfterSignUp() {
   const router = useRouter();
-  const { userId } = useAuth();
+  const { user, isLoading } = useSupabaseAuth();
 
-  const [role, setRole] = useState<"ADMIN" | "USER" | null>(null);
+  const [role, setRole] = useState<"ADMIN" | "CLIENT" | null>(null);
   const [tipIndex, setTipIndex] = useState(0);
 
   // Sincronizar usuario con tu DB
   useEffect(() => {
-    if (!userId) return;
+    if (isLoading) return;
+    if (!user) {
+      router.replace("/sign-in");
+      return;
+    }
 
     const syncUser = async () => {
       const res = await fetch("/api/sync-user", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ userId }),
       });
+      if (!res.ok) {
+        throw new Error("Unable to set up your account");
+      }
 
       const data = await res.json();
 
       if (data?.role) setRole(data.role);
     };
 
-    syncUser();
-  }, [userId]);
+    syncUser().catch((error: unknown) => {
+      console.error(error);
+      router.replace("/sign-in?error=account-setup");
+    });
+  }, [user, isLoading, router]);
 
   // Redirección
   useEffect(() => {
@@ -61,7 +69,7 @@ export default function AfterSignUp() {
     <div className="flex items-center justify-center h-screen bg-black text-white">
       <div className="text-center space-y-4">
         <h1 className="text-3xl font-bold animate-fadeIn">
-          Welcome to Smoke Shop!
+          Welcome to Jai&apos;s Vape Shop!
         </h1>
 
         <div className="w-40 h-40 mx-auto">
