@@ -70,3 +70,5 @@ export const ListProducts = forwardRef<{ refresh: () => void }, ListProductsProp
     );
   }
 );
+
+ListProducts.displayName = "ListProducts";

@@ -33,7 +33,7 @@ export function DialogAddBuy({ open, onOpenChange, product, onConfirm }: DialogA
         {product && (
           <div className="flex flex-col gap-3">
             <p className="text-sm text-gray-700">
-              You're about to buy:
+              You&apos;re about to buy:
             </p>
 
             <div className="flex items-center gap-3">

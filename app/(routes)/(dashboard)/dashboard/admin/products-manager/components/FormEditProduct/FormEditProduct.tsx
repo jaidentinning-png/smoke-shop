@@ -169,7 +169,7 @@ export function FormEditProduct({
                       <p className="font-medium mb-1">What is “Cost”?</p>
                       <p className="text-muted-foreground">
                         This is how much you paid for this item.  
-                        It's used to calculate **net profit** in analytics.
+                        It&apos;s used to calculate **net profit** in analytics.
                       </p>
                     </PopoverContent>
                   </Popover>

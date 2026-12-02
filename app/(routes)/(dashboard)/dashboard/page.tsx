@@ -1,6 +1,8 @@
 import { db } from "@/lib/db";
 import ListProducts from "./components/ListProducts/ListProducts";
 
+export const dynamic = "force-dynamic";
+
 export default async function Dashboard() {
   
   const products = await db.product.findMany({

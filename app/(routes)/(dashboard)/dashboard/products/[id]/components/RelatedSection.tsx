@@ -1,6 +1,7 @@
 import RelatedCard from "./RelatedCard";
+import type { Product } from "@prisma/client";
 
-export default function RelatedSection({ related }: { related: any[] }) {
+export default function RelatedSection({ related }: { related: Product[] }) {
   return (
     <section className="mt-16">
       <h2 className="text-2xl font-semibold mb-6">Related Products</h2>

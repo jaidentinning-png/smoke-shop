@@ -1,11 +1,12 @@
 import { db } from "@/lib/db";
-import { stripe } from "@/lib/stripe";
+import { getStripe } from "@/lib/stripe";
 import { NextResponse } from "next/server";
 import { OrderStatus, StockMovementType } from "@prisma/client";
 import { getAuthenticatedUser } from "@/lib/supabase/server";
 
 export async function POST(req: Request) {
   try {
+    const stripe = getStripe();
     const authUser = await getAuthenticatedUser();
 
     if (!authUser) {

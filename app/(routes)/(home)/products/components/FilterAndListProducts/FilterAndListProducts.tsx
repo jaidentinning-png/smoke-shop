@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useMemo, useState } from "react";
 import { FilterAndListProductsProps } from "./FinterAndListProducts.types";
 import { FiltersState } from "../FilterProducts/FilterProducts.types";
 import FilterProducts from "../FilterProducts/FilterProducts";
@@ -8,8 +8,6 @@ import ListProducts from "../ListProducts/ListProducts";
 
 
 export default function FilterAndListProducts({ products }: FilterAndListProductsProps) {
-  const [filteredProducts, setFilteredProducts] = useState(products);
-
   const [filters, setFiltersState] = useState<FiltersState>({
     search: "",
     category: "",
@@ -17,7 +15,10 @@ export default function FilterAndListProducts({ products }: FilterAndListProduct
     priceRange: [0, 500], // default range
   });
 
-  const setFilters = (name: string, value: any) => {
+  const setFilters = (
+    name: keyof FiltersState,
+    value: FiltersState[keyof FiltersState]
+  ) => {
     setFiltersState((prev) => ({ ...prev, [name]: value }));
   };
 
@@ -30,7 +31,7 @@ export default function FilterAndListProducts({ products }: FilterAndListProduct
     });
   };
 
-  useEffect(() => {
+  const filteredProducts = useMemo(() => {
     let result = [...products];
 
     // Search
@@ -62,7 +63,7 @@ export default function FilterAndListProducts({ products }: FilterAndListProduct
           new Date(a.createdAt).getTime()
       );
 
-    setFilteredProducts(result);
+    return result;
   }, [filters, products]);
 
   return (

@@ -73,7 +73,7 @@ export default function FilterProducts({
           step={5}
           value={filters.priceRange}
           onValueChange={(value) =>
-            setFilters("priceRange", value as number[])
+            setFilters("priceRange", value as [number, number])
           }
         />
       </div>

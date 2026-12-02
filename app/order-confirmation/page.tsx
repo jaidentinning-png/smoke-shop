@@ -3,7 +3,9 @@ import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { db } from "@/lib/db";
 import { OrderStatus } from "@prisma/client";
-import { stripe } from "@/lib/stripe";
+import { getStripe } from "@/lib/stripe";
+
+export const dynamic = "force-dynamic";
 
 export default async function OrderConfirmationPage({
   searchParams,
@@ -24,7 +26,20 @@ export default async function OrderConfirmationPage({
         );
     }
 
-    const session = await stripe.checkout.sessions.retrieve(session_id);
+    let session;
+    try {
+      session = await getStripe().checkout.sessions.retrieve(session_id);
+    } catch {
+      return (
+        <div>
+          <Navbar />
+          <div className="p-6 mx-auto max-w-7xl text-center">
+            <h1 className="text-2xl font-bold">Payment verification unavailable</h1>
+            <p className="mt-2">We could not verify this payment right now. Please contact the shop.</p>
+          </div>
+        </div>
+      );
+    }
     if (
         session.metadata?.orderId !== order_id ||
         session.payment_status !== "paid" ||
@@ -81,7 +96,7 @@ export default async function OrderConfirmationPage({
                     You will receive all the order information shortly via email.
                 </p>
                 <p>
-                    If you have any questions or need assistance, don't hesitate to contact us. We're here to help!
+                    If you have any questions or need assistance, don&apos;t hesitate to contact us. We&apos;re here to help!
                 </p>
                 <Link href="/dashboard">
                     <Button>Back to Products</Button>

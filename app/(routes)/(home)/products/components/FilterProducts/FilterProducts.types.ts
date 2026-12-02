@@ -8,6 +8,9 @@ export type FiltersState = {
 
 export type FilterProductsProps = {
   filters: FiltersState;
-  setFilters: (name: keyof FiltersState, value: any) => void;
+  setFilters: (
+    name: keyof FiltersState,
+    value: FiltersState[keyof FiltersState]
+  ) => void;
   cleanFilters: () => void;
 };

@@ -1,7 +1,8 @@
 import Link from "next/link";
 import Image from "next/image";
+import type { Product } from "@prisma/client";
 
-export default function RelatedCard({ product }: { product: any }) {
+export default function RelatedCard({ product }: { product: Product }) {
   return (
     <Link href={`/dashboard/products/${product.id}`}>
       <div className="border rounded-xl bg-white hover:shadow-lg transition cursor-pointer overflow-hidden">

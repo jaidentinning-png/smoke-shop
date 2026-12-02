@@ -16,12 +16,26 @@ export function SupabaseAuthProvider({
 }: {
   children: React.ReactNode;
 }) {
-  const supabase = useMemo(createSupabaseBrowserClient, []);
+  const supabase = useMemo(() => {
+    if (
+      !process.env.NEXT_PUBLIC_SUPABASE_URL ||
+      !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
+    ) {
+      return null;
+    }
+    return createSupabaseBrowserClient();
+  }, []);
   const [user, setUser] = useState<User | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
+  const [isLoading, setIsLoading] = useState(() => supabase !== null);
 
   useEffect(() => {
     let active = true;
+
+    if (!supabase) {
+      return () => {
+        active = false;
+      };
+    }
 
     const {
       data: { subscription },
